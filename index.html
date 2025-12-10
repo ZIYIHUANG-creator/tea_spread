@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>丝绸之路茶叶传播历史</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <!-- Leaflet.js 地图库 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3A7D44',  // 茶叶绿
+                        secondary: '#8B4513',
+                        accent: '#D4AF37',
+                        background: '#F5F5F0',
+                        foreground: '#2F1B14'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* 茶叶纹理风格背景 */
+        body {
+            background: linear-gradient(135deg, #F5F5F0 0%, #E8E4D9 100%);
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(58, 125, 68, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(212, 175, 55, 0.1) 0%, transparent 50%);
+            min-height: 100vh;
+            font-family: 'serif', '宋体', 'SimSun', serif;
+        }
+        
+        /* 茶叶纹理效果 */
+        .tea-texture {
+            background: linear-gradient(45deg, 
+                rgba(58, 125, 68, 0.1) 25%, 
+                transparent 25%, 
+                transparent 75%, 
+                rgba(58, 125, 68, 0.1) 75%),
+                linear-gradient(-45deg, 
+                rgba(58, 125, 68, 0.1) 25%, 
+                transparent 25%, 
+                transparent 75%, 
+                rgba(58, 125, 68, 0.1) 75%);
+            background-size: 20px 20px;
+        }
+        
+        /* 茶叶卡片样式 */
+        .tea-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(58, 125, 68, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .tea-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            border-color: rgba(58, 125, 68, 0.6);
+        }
+        
+        /* 时间轴样式 */
+        .timeline-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #3A7D44, #8B4513);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin: 60px 0;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        
+        .timeline-item.left {
+            text-align: right;
+            padding-right: calc(50% + 40px);
+        }
+        
+        .timeline-item.right {
+            text-align: left;
+            padding-left: calc(50% + 40px);
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #3A7D44, #8B4513);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            border: 4px solid #F5F5F0;
+            box-shadow: 0 0 20px rgba(58, 125, 68, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-dot:hover {
+            transform: translateX(-50%) scale(1.2);
+            box-shadow: 0 0 30px rgba(58, 125, 68, 0.8);
+        }
+        
+        .timeline-dot.active {
+            background: linear-gradient(135deg, #8B4513, #3A7D44);
+            transform: translateX(-50%) scale(1.3);
+            box-shadow: 0 0 40px rgba(139, 69, 19, 0.8);
+        }
+        
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(58, 125, 68, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-content:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            border-color: rgba(58, 125, 68, 0.6);
+        }
+        
+        /* 地图容器样式 */
+        .map-container {
+            position: relative;
+            background: linear-gradient(135deg, #2C1810 0%, #4A2C1A 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            overflow: hidden;
+        }
+        
+        .map-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(58, 125, 68, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 69, 19, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        /* Leaflet地图样式 */
+        #realMap {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(58, 125, 68, 0.3);
+        }
+        
+        /* 朝代选择器样式 */
+        .dynasty-selector {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(58, 125, 68, 0.3);
+        }
+        
+        .dynasty-selector select {
+            background: linear-gradient(135deg, #3A7D44, #8B4513);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        /* 自定义标记点样式 */
+        .custom-marker {
+            background: linear-gradient(135deg, #3A7D44, #8B4513);
+            border: 3px solid #F5F5F0;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(58, 125, 68, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .custom-marker:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 20px rgba(58, 125, 68, 0.8);
+        }
+        
+        /* 弹窗样式 */
+        .leaflet-popup-content-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 2px solid rgba(58, 125, 68, 0.3);
+        }
+        
+        .leaflet-popup-content {
+            margin: 16px;
+            font-family: 'serif', '宋体', 'SimSun', serif;
+        }
+        
+        .popup-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2F1B14;
+            margin-bottom: 8px;
+        }
+        
+        .popup-description {
+            color: #8B4513;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .popup-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        
+        .popup-tag {
+            background: linear-gradient(135deg, #3A7D44, #8B4513);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* 控制面板样式 */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(58, 125, 68, 0.3);
+        }
+        
+        .period-btn {
+            background: linear-gradient(135deg, #3A7D44, #8B4513);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 4px;
+        }
+        
+        .period-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(58, 125, 68, 0.4);
+        }
+        
+        .period-btn.active {
+            background: linear-gradient(135deg, #8B4513, #3A7D44);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.5);
+        }
+        
+        /* 信息卡片样式 */
+        .info-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #3A7D44;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        
+        .info-card.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .timeline-item.left,
+            .timeline-item.right {
+                text-align: left;
+                padding-left: 60px;
+                padding-right: 20px;
+            }
+            
+            .timeline-line {
+                left: 30px;
+            }
+            
+            .timeline-dot {
+                left: 30px;
+            }
+            
+            .control-panel {
+                padding: 16px;
+            }
+            
+            .period-btn {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+        }
+        
+        /* 茶叶类型展示区 */
+        .tea-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin: 40px 0;
+        }
+        
+        .tea-type-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(58, 125, 68, 0.3);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .tea-type-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            border-color: rgba(58, 125, 68, 0.6);
+        }
+        
+        .tea-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .tea-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2F1B14;
+            margin-bottom: 8px;
+        }
+        
+        .tea-description {
+            color: #8B4513;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- 主容器 -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- 标题区域 -->
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-foreground mb-4 tea-texture">
+                丝绸之路茶叶传播历史
+            </h1>
+            <p class="text-xl text-secondary max-w-3xl mx-auto leading-relaxed">
+                穿越千年茶路，探索茶叶如何从中国走向世界，成为全球最受欢迎的饮品之一
+            </p>
+        </header>
+        
+        <!-- 控制面板 -->
+        <div class="control-panel mb-8">
+            <h3 class="text-2xl font-bold text-foreground mb-4">选择茶叶传播时期</h3>
+            <div class="flex flex-wrap justify-center">
+                <button class="period-btn active" onclick="showPeriod('tang')" data-period="tang">
+                    唐代起源期 (618-907年)
+                </button>
+                <button class="period-btn" onclick="showPeriod('song')" data-period="song">
+                    宋元发展期 (960-1368年)
+                </button>
+                <button class="period-btn" onclick="showPeriod('ming')" data-period="ming">
+                    明代繁荣期 (1368-1644年)
+                </button>
+                <button class="period-btn" onclick="showPeriod('qing')" data-period="qing">
+                    清代鼎盛期 (1644-1912年)
+                </button>
+            </div>
+        </div>
+        
+        <!-- 交互地图 -->
+        <div class="map-container">
+            <h3 class="text-3xl font-bold text-primary mb-6 text-center">丝绸之路茶叶传播路线图</h3>
+            
+            <!-- 朝代选择器 -->
+            <div class="dynasty-selector">
+                <label class="text-foreground font-bold mr-4">选择时期：</label>
+                <select id="dynastySelect" onchange="switchDynasty(this.value)">
+                    <option value="tang">唐代 (618-907年)</option>
+                    <option value="song">宋元 (960-1368年)</option>
+                    <option value="ming">明代 (1368-1644年)</option>
+                    <option value="qing">清代 (1644-1912年)</option>
+                </select>
+            </div>
+            
+            <!-- Leaflet真实地图 -->
+            <div id="realMap"></div>
+            
+            <!-- 地图说明 -->
+            <div class="mt-6 text-center">
+                <p class="text-primary font-bold">点击地图标记点查看茶叶贸易城市详细信息 | 切换时期查看不同阶段的茶叶传播路线</p>
+            </div>
+        </div>
+        
+        <!-- 城市信息卡片 -->
+        <div id="cityInfo" class="info-card">
+            <h4 class="text-2xl font-bold text-foreground mb-3">选择城市查看茶叶贸易信息</h4>
+            <p class="text-secondary">点击地图上的城市节点，了解该城市在茶叶传播中的重要作用和历史故事。</p>
+        </div>
+        
+        <!-- 茶叶类型展示区 -->
+        <div class="tea-types">
+            <div class="tea-type-card">
+                <div class="tea-icon">🍃</div>
+                <div class="tea-name">绿茶</div>
+                <div class="tea-description">最早通过丝绸之路传播的茶类，保留了茶叶最原始的风味和营养成分。</div>
+            </div>
+            <div class="tea-type-card">
+                <div class="tea-icon">🍂</div>
+                <div class="tea-name">红茶</div>
+                <div class="tea-description">全发酵茶，适合长途运输，成为西方最受欢迎的茶类之一。</div>
+            </div>
+            <div class="tea-type-card">
+                <div class="tea-icon">🍵</div>
+                <div class="tea-name">砖茶</div>
+                <div class="tea-description">压缩茶，便于驼队运输，是草原民族的重要饮品。</div>
+            </div>
+            <div class="tea-type-card">
+                <div class="tea-icon">🌿</div>
+                <div class="tea-name">乌龙茶</div>
+                <div class="tea-description">半发酵茶，兼具绿茶清香和红茶醇厚，深受东南亚喜爱。</div>
+            </div>
+        </div>
+        
+        <!-- 时间轴 -->
+        <div class="timeline-container mt-16">
+            <div class="timeline-line"></div>
+            
+            <!-- 唐代时期 -->
+            <div class="timeline-item left" data-period="tang">
+                <div class="timeline-dot" onclick="focusTimelineItem(this)"></div>
+                <div class="timeline-content">
+                    <h3 class="text-2xl font-bold text-foreground mb-3">唐代 - 茶叶传播的起源</h3>
+                    <p class="text-secondary leading-relaxed">
+                        唐代是茶叶文化形成的关键时期，陆羽的《茶经》系统总结了茶叶生产与饮用方法。
+                        茶叶开始通过丝绸之路向西域传播，主要作为贵重礼品和药材，尚未形成大规模贸易。
+                        茶马古道初现雏形，为后来的茶叶贸易奠定了基础。
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="bg-primary text-white px-3 py-1 rounded-full text-sm">文化起源</span>
+                        <span class="bg-accent text-white px-3 py-1 rounded-full text-sm">茶马古道</span>
+                        <span class="bg-secondary text-white px-3 py-1 rounded-full text-sm">陆羽《茶经》</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="timeline-item right" data-period="tang">
+                <div class="timeline-dot" onclick="focusTimelineItem(this)"></div>
+                <div class="timeline-content">
+                    <h3 class="text-2xl font-bold text-foreground mb-3">茶马贸易的雏形</h3>
+                    <p class="text-secondary leading-relaxed">
+                        唐代开始出现以茶易马的贸易形式，主要发生在中原与吐蕃、回纥等民族之间。
+                        这种贸易不仅满足了中原对马匹的需求，也为边疆民族提供了重要饮品，促进了民族融合。
+                        茶叶开始被视为战略物资，为宋代茶马司的设立奠定了基础。
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="bg-primary text-white px-3 py-1 rounded-full text-sm">茶马贸易</span>
+                        <span class="bg-accent text-white px-3 py-1 rounded-full text-sm">民族融合</span>
+                        <span class="bg-secondary text-white px-3 py-1 rounded-full text-sm">战略物资</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 宋元时期 -->
+            <div class="timeline-item left" data-period="song" style="display: none;">
+                <div class="timeline-dot" onclick="focusTimelineItem(this)"></div>
+                <div class="timeline-content">
+                    <h3 class="text-2xl font-bold text-foreground mb-3">宋代 - 茶叶贸易制度化</h3>
+                    <p class="text-secondary leading-relaxed">
+                        宋代设立了专门的茶马司，管理茶叶与马匹的贸易，形成了制度化的茶马互市。
+                        榷茶制度（茶叶专卖）使茶叶成为国家财政的重要来源。
+                        茶叶通过丝绸之路大量输往西域，并开始传入中亚和西亚地区。
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="bg-primary text-white px-3 py-1 rounded-full text-sm">茶马司</span>
+                        <span class="bg-accent text-white px-3 py-1 rounded-full text-sm">榷茶制度</span>
+                        <span class="bg-secondary text-white px-3 py-1 rounded-full text-sm">财政来源</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="timeline-item right" data-period="song" style="display: none;">
+                <div class="timeline-dot" onclick="focusTimelineItem(this)"></div>
+                <div class="timeline-content">
+                    <h3 class="text-2xl font-bold text-foreground mb-3">元代 - 茶叶传播加速</h3>
+                    <p class="text-secondary leading-relaxed">
+                        蒙古帝国打通了欧亚大陆，为茶叶传播创造了有利条件。
+                        马可·波罗等欧洲旅行家记录了中国的饮茶习俗，使欧洲人对茶叶有了初步认识。
+                        砖茶技术进一步发展，更适合长途运输，成为草原民族的重要商品。
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="bg-primary text-white px-3 py-1 rounded-full text-sm">东西交流</span>
+                        <span class="bg-accent text-white px-3 py-1 rounded-full text-sm">砖茶技术</span>
+                        <span class="bg-secondary text-white px-3 py-1 rounded-full text-sm">马可·波罗</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 明代时期 -->
+            <div class="timeline-item left" data-period="ming" style="display: none;">
+                <div class="timeline-dot" onclick="focusTimelineItem(this)"></div>
+                <div class="timeline-content">
+                    <h3 class="text-2xl font-bold text-foreground mb-3">明代 - 茶叶贸易繁荣</h3>
+                    <p class="text-secondary leading-relaxed">
+                        明代形成了以山西商人为代表的茶商集团，开辟了著名的"万里茶路"。
+                        茶叶成为中西贸易的重要商品，通过陆路和海路两条路线输往世界各地。
+                        红茶制作工艺成熟，更适合欧洲人口味，为茶叶全球化奠定了基础。
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="bg-primary text-white px-3 py-1 rounded-full text-sm">万里茶路</span>
+                        <span class="bg-accent text-white px-3 py-1 rounded-full text-sm">晋商</span>
+                        <span class="bg-secondary text-white px-3 py-1 rounded-full text-sm">红茶工艺</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 清代时期 -->
+            <div class="timeline-item right" data-period="qing" style="display: none;">
+                <div class="timeline-dot" onclick="focusTimelineItem(this)"></div>
+                <div class="timeline-content">
+                    <h3 class="text-2xl font-bold text-foreground mb-3">清代 - 茶叶贸易鼎盛</h3>
+                    <p class="text-secondary leading-relaxed">
+                        清代茶叶贸易达到鼎盛，中国成为世界最大的茶叶出口国。
+                        中俄茶叶贸易通过恰克图口岸繁荣发展，形成了专门的茶叶贸易路线。
+                        但鸦片战争后，茶叶种植技术外流，中国逐渐失去茶叶贸易垄断地位。
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="bg-primary text-white px-3 py-1 rounded-full text-sm">贸易鼎盛</span>
+                        <span class="bg-accent text-white px-3 py-1 rounded-full text-sm">中俄贸易</span>
+                        <span class="bg-secondary text-white px-3 py-1 rounded-full text-sm">技术外流</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 真实地图和标记点
+        let map;
+        let currentMarkers = [];
+        let currentPolylines = [];
+        
+        // 城市地理坐标数据
+        const cityCoordinates = {
+            'fujian': [26.4837, 117.9249], // 福建武夷山
+            'anxi': [25.0561, 118.1689], // 安溪
+            'chang-an': [34.3416, 108.9398], // 西安
+            'chengdu': [30.5728, 104.0668], // 成都
+            'dali': [25.6065, 100.2676], // 大理
+            'lhasa': [29.6469, 91.1409], // 拉萨
+            'dunhuang': [40.1424, 94.6624], // 敦煌
+            'kashi': [39.4704, 75.9896], // 喀什
+            'samarkand': [39.6270, 66.9750], // 撒马尔罕
+            'tehran': [35.6892, 51.3890], // 德黑兰
+            'istanbul': [41.0082, 28.9784], // 伊斯坦布尔
+            'moscow': [55.7558, 37.6173], // 莫斯科
+            'kyakhta': [50.3464, 106.4475] // 恰克图
+        };
+        
+        // 朝代路线数据
+        const dynastyRoutes = {
+            tang: {
+                cities: ['fujian', 'chang-an', 'chengdu', 'dali', 'lhasa', 'dunhuang', 'kashi'],
+                routes: [
+                    ['fujian', 'chang-an', 'dunhuang', 'kashi'],
+                    ['chengdu', 'dali', 'lhasa']
+                ],
+                policies: {
+                    'fujian': ['武夷岩茶产地', '唐代贡茶'],
+                    'chang-an': ['茶叶消费中心', '茶文化形成'],
+                    'lhasa': ['茶马贸易', '藏茶文化']
+                }
+            },
+            song: {
+                cities: ['fujian', 'anxi', 'chang-an', 'chengdu', 'dali', 'lhasa', 'dunhuang', 'kashi', 'samarkand'],
+                routes: [
+                    ['fujian', 'chang-an', 'dunhuang', 'kashi', 'samarkand'],
+                    ['anxi', 'chang-an', 'dunhuang', 'kashi'],
+                    ['chengdu', 'dali', 'lhasa']
+                ],
+                policies: {
+                    'fujian': ['北苑贡茶', '建窑黑盏'],
+                    'anxi': ['铁观音发源地'],
+                    'chang-an': ['茶马司设立', '榷茶制度']
+                }
+            },
+            ming: {
+                cities: ['fujian', 'anxi', 'chang-an', 'chengdu', 'dali', 'lhasa', 'dunhuang', 'kashi', 'samarkand', 'tehran'],
+                routes: [
+                    ['fujian', 'chang-an', 'dunhuang', 'kashi', 'samarkand', 'tehran'],
+                    ['anxi', 'chang-an', 'dunhuang', 'kashi'],
+                    ['chengdu', 'dali', 'lhasa']
+                ],
+                policies: {
+                    'fujian': ['红茶起源', '正山小种'],
+                    'chang-an': ['晋商茶路', '万里茶道'],
+                    'samarkand': ['中亚茶叶集散地']
+                }
+            },
+            qing: {
+                cities: ['fujian', 'anxi', 'chang-an', 'chengdu', 'dali', 'lhasa', 'dunhuang', 'kashi', 'samarkand', 'tehran', 'istanbul', 'moscow', 'kyakhta'],
+                routes: [
+                    ['fujian', 'chang-an', 'dunhuang', 'kashi', 'samarkand', 'tehran', 'istanbul'],
+                    ['fujian', 'chang-an', 'kyakhta', 'moscow'],
+                    ['chengdu', 'dali', 'lhasa']
+                ],
+                policies: {
+                    'fujian': ['茶叶出口基地', '武夷红茶'],
+                    'kyakhta': ['中俄茶叶贸易', '恰克图口岸'],
+                    'moscow': ['欧洲茶叶消费中心']
+                }
+            }
+        };
+        
+        // 城市信息数据
+        const cityData = {
+            'fujian': {
+                name: '福建武夷山',
+                description: '中国著名的茶叶产区，武夷岩茶和正山小种红茶的原产地。自唐代以来就是贡茶产区，通过丝绸之路将茶叶传播到世界各地。',
+                importance: '茶叶原产地、贡茶产区、红茶发源地',
+                period: '唐代至今'
+            },
+            'anxi': {
+                name: '福建安溪',
+                description: '中国乌龙茶之乡，铁观音的发源地。宋代开始茶叶生产，明清时期成为重要的茶叶出口基地。',
+                importance: '乌龙茶产区、铁观音发源地',
+                period: '宋代至今'
+            },
+            'chang-an': {
+                name: '长安（今西安）',
+                description: '丝绸之路起点，唐代茶叶消费和文化中心。陆羽在此撰写《茶经》，茶文化在此形成并传播。',
+                importance: '茶文化中心、茶叶贸易枢纽',
+                period: '唐代最为繁荣'
+            },
+            'chengdu': {
+                name: '成都',
+                description: '西南地区茶叶集散中心，茶马古道的重要起点。宋代设立茶马司，管理茶叶与藏区的马匹贸易。',
+                importance: '茶马贸易中心、西南茶叶集散地',
+                period: '唐宋时期最为重要'
+            },
+            'dali': {
+                name: '大理',
+                description: '茶马古道上的重要节点，连接云南与西藏的贸易枢纽。普洱茶等云南茶叶通过此地运往藏区。',
+                importance: '茶马古道枢纽、民族贸易中心',
+                period: '唐宋至明清'
+            },
+            'lhasa': {
+                name: '拉萨',
+                description: '西藏政治经济中心，茶叶消费的重要市场。藏民"宁可三日无粮，不可一日无茶"，形成了独特的酥油茶文化。',
+                importance: '茶叶消费市场、藏茶文化中心',
+                period: '唐宋至今'
+            },
+            'dunhuang': {
+                name: '敦煌',
+                description: '丝绸之路上的重要关口，茶叶向西传播的必经之地。莫高窟壁画中有饮茶场景的描绘。',
+                importance: '丝绸之路关口、文化交汇点',
+                period: '汉唐时期'
+            },
+            'kashi': {
+                name: '喀什',
+                description: '丝绸之路上的重要贸易城市，茶叶向中亚传播的关键节点。当地形成了独特的饮茶习俗。',
+                importance: '中亚贸易枢纽、茶叶传播节点',
+                period: '各个历史时期'
+            },
+            'samarkand': {
+                name: '撒马尔罕',
+                description: '中亚古城，丝绸之路上的重要中转站。茶叶在此集散并继续向西传播到波斯和阿拉伯地区。',
+                importance: '中亚茶叶集散地、文化交流中心',
+                period: '唐宋至元代'
+            },
+            'tehran': {
+                name: '德黑兰',
+                description: '波斯地区的重要城市，茶叶传播到中东地区的关键节点。波斯人发展出了独特的茶文化。',
+                importance: '中东茶叶集散地、波斯茶文化',
+                period: '明清时期'
+            },
+            'istanbul': {
+                name: '伊斯坦布尔',
+                description: '欧亚交汇点，茶叶传播到欧洲的重要门户。土耳其茶文化深受波斯和中国影响。',
+                importance: '欧洲茶叶门户、东西方交汇点',
+                period: '明清时期'
+            },
+            'moscow': {
+                name: '莫斯科',
+                description: '俄罗斯茶叶消费中心，通过恰克图贸易从中国进口大量茶叶。俄罗斯形成了独特的茶炊文化。',
+                importance: '欧洲茶叶消费中心、茶炊文化',
+                period: '清代'
+            },
+            'kyakhta': {
+                name: '恰克图',
+                description: '中俄边境贸易口岸，清代茶叶贸易的重要通道。晋商通过此地向俄罗斯出口大量茶叶。',
+                importance: '中俄茶叶贸易口岸、晋商贸易点',
+                period: '清代'
+            }
+        };
+        
+        let currentPeriod = 'tang';
+        let currentDynasty = 'tang';
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTimeline();
+            initializeMap();
+            showPeriod('tang');
+            switchDynasty('tang');
+        });
+        
+        // 初始化Leaflet地图
+        function initializeMap() {
+            // 创建地图实例，中心点设在中国
+            map = L.map('realMap').setView([35.0, 105.0], 4);
+            
+            // 使用高德地图瓦片
+            L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+                attribution: '© 高德地图',
+                subdomains: ['1', '2', '3', '4'],
+                maxZoom: 18
+            }).addTo(map);
+        }
+        
+        // 切换朝代
+        function switchDynasty(dynasty) {
+            currentDynasty = dynasty;
+            
+            // 清除现有标记和路线
+            currentMarkers.forEach(marker => map.removeLayer(marker));
+            currentPolylines.forEach(polyline => map.removeLayer(polyline));
+            currentMarkers = [];
+            currentPolylines = [];
+            
+            const dynastyData = dynastyRoutes[dynasty];
+            
+            // 添加城市标记点
+            dynastyData.cities.forEach(cityId => {
+                const coords = cityCoordinates[cityId];
+                const cityInfo = cityData[cityId];
+                const policies = dynastyData.policies[cityId] || [];
+                
+                if (coords && cityInfo) {
+                    // 创建自定义图标
+                    const customIcon = L.divIcon({
+                        className: 'custom-marker',
+                        html: `<div style="width: 20px; height: 20px; background: linear-gradient(135deg, #3A7D44, #8B4513); border: 3px solid #F5F5F0; border-radius: 50%; box-shadow: 0 4px 12px rgba(58, 125, 68, 0.5);"></div>`,
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10]
+                    });
+                    
+                    // 创建弹窗内容
+                    const popupContent = `
+                        <div class="popup-title">${cityInfo.name}</div>
+                        <div class="popup-description">${cityInfo.description}</div>
+                        <div style="margin: 8px 0;">
+                            <strong>重要地位：</strong>${cityInfo.importance}<br>
+                            <strong>繁荣时期：</strong>${cityInfo.period}
+                        </div>
+                        ${policies.length > 0 ? `
+                        <div style="margin-top: 12px;">
+                            <strong>茶叶相关：</strong>
+                            <div class="popup-tags">
+                                ${policies.map(policy => `<span class="popup-tag">${policy}</span>`).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                    `;
+                    
+                    const marker = L.marker(coords, { icon: customIcon })
+                        .bindPopup(popupContent, {
+                            maxWidth: 300,
+                            className: 'custom-popup'
+                        })
+                        .addTo(map);
+                    
+                    marker.on('click', function() {
+                        showCityInfo(cityId);
+                    });
+                    
+                    currentMarkers.push(marker);
+                }
+            });
+            
+            // 添加路线
+            dynastyData.routes.forEach((route, index) => {
+                const routeCoords = route.map(cityId => cityCoordinates[cityId]).filter(coord => coord);
+                
+                if (routeCoords.length > 1) {
+                    const polyline = L.polyline(routeCoords, {
+                        color: index === 0 ? '#3A7D44' : '#8B4513',
+                        weight: 4,
+                        opacity: 0.8,
+                        dashArray: index === 0 ? null : '10, 5'
+                    }).addTo(map);
+                    
+                    currentPolylines.push(polyline);
+                }
+            });
+            
+            // 更新地图视图以包含所有标记点
+            if (currentMarkers.length > 0) {
+                const group = new L.featureGroup(currentMarkers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+        
+        // 时间轴动画初始化
+        function initializeTimeline() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateY: [50, 0],
+                            duration: 800,
+                            easing: 'easeOutExpo',
+                            delay: 200
+                        });
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            timelineItems.forEach(item => observer.observe(item));
+        }
+        
+        // 显示特定时期
+        function showPeriod(period) {
+            currentPeriod = period;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.period === period) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // 显示/隐藏时间轴项目
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                if (item.dataset.period === period) {
+                    item.style.display = 'block';
+                    anime({
+                        targets: item,
+                        opacity: [0, 1],
+                        translateY: [30, 0],
+                        duration: 600,
+                        easing: 'easeOutExpo'
+                    });
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // 更新地图
+            updateMap(period);
+        }
+        
+        // 更新地图显示
+        function updateMap(period) {
+            // 同步更新真实地图
+            switchDynasty(period);
+            
+            // 同步下拉选择器
+            document.getElementById('dynastySelect').value = period;
+        }
+        
+        // 显示城市信息
+        function showCityInfo(cityId) {
+            const city = cityData[cityId];
+            const infoCard = document.getElementById('cityInfo');
+            
+            if (city) {
+                infoCard.innerHTML = `
+                    <h4 class="text-2xl font-bold text-foreground mb-3">${city.name}</h4>
+                    <p class="text-secondary leading-relaxed mb-4">${city.description}</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h5 class="font-bold text-foreground mb-2">重要地位</h5>
+                            <p class="text-secondary text-sm">${city.importance}</p>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-foreground mb-2">繁荣时期</h5>
+                            <p class="text-secondary text-sm">${city.period}</p>
+                        </div>
+                    </div>
+                `;
+                
+                infoCard.classList.add('show');
+            }
+        }
+        
+        // 聚焦时间轴项目
+        function focusTimelineItem(dot) {
+            // 移除其他活跃状态
+            document.querySelectorAll('.timeline-dot').forEach(d => {
+                d.classList.remove('active');
+            });
+            
+            // 添加活跃状态
+            dot.classList.add('active');
+            
+            // 滚动到该项目
+            dot.parentElement.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+            
+            // 添加脉冲动画
+            anime({
+                targets: dot,
+                scale: [1.3, 1.5, 1.3],
+                duration: 800,
+                easing: 'easeOutElastic(1, .8)'
+            });
+        }
+        
+        // 响应式处理
+        function handleResize() {
+            if (window.innerWidth <= 768) {
+                // 移动端适配
+                document.querySelectorAll('.timeline-item').forEach(item => {
+                    item.classList.remove('left', 'right');
+                    item.classList.add('left');
+                });
+            }
+        }
+        
+        window.addEventListener('resize', handleResize);
+        handleResize(); // 初始化时调用
+        
+        // 页面加载动画
+        anime.timeline({
+            easing: 'easeOutExpo',
+            duration: 750
+        })
+        .add({
+            targets: 'h1',
+            opacity: [0, 1],
+            translateY: [50, 0]
+        })
+        .add({
+            targets: '.control-panel',
+            opacity: [0, 1],
+            translateY: [30, 0]
+        }, '-=500')
+        .add({
+            targets: '.map-container',
+            opacity: [0, 1],
+            scale: [0.9, 1]
+        }, '-=300');
+    </script>
+</body>
+</html>
